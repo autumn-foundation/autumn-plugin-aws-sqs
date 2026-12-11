@@ -22,6 +22,8 @@ Amazon SQS plugin for autumn-web 0.11. Style for all docs and comments: ASD-STE1
 
 ## Commands
 
+CI runs each gate through `cargo xtask <task>` (`xtask/src/repo.rs`). `cargo xtask list` shows the commands. `cargo xtask ci` runs all CI tasks in order. A new CI step is a task plus one `run: cargo xtask <task>` line. Do not put logic in the YAML.
+
 ```bash
 git config core.hooksPath .githooks   # pre-commit: fmt, clippy, test
 cargo fmt --check

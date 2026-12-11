@@ -8,6 +8,8 @@ on:
 env:
   CARGO_TERM_COLOR: always
 
+# Each step runs one `cargo xtask` task. `cargo xtask list` shows the
+# commands, and `cargo xtask ci` runs the same gates locally.
 jobs:
   fmt:
     runs-on: ubuntu-latest
@@ -16,7 +18,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-      - run: cargo fmt --check
+      - run: cargo xtask fmt
 
   clippy:
     needs: fmt
@@ -27,7 +29,9 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo xtask clippy
+      - name: The xtask crate and the CI guards
+        run: cargo xtask self-check
 
   test:
     needs: clippy
@@ -51,17 +55,30 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@cargo-llvm-cov
       - name: Wait for LocalStack
-        run: |
-          for i in $(seq 1 60); do
-            curl -sf http://localhost:4566/_localstack/health | grep -q '"sqs": "\(available\|running\)"' && exit 0
-            sleep 2
-          done
-          exit 1
+        run: cargo xtask wait-localstack
       - name: Test with coverage (fail under 85% lines)
-        run: cargo llvm-cov --all-targets --fail-under-lines 85 --lcov --output-path lcov.info
+        run: cargo xtask coverage
       - name: README and API doc examples
-        run: cargo test --locked --doc
+        run: cargo xtask doctest
       - uses: actions/upload-artifact@v4
         with:
           name: lcov
           path: lcov.info
+
+  verus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "stable"
+      - uses: Swatinem/rust-cache@v2
+      # The key holds the Verus commit pin, so a new pin builds afresh.
+      - uses: actions/cache@v4
+        with:
+          path: ~/verus-src/source/target-verus
+          key: verus-${{ hashFiles('xtask/src/verus.rs') }}
+      # Verus builds from source at the commit that xtask pins, with z3
+      # from the pinned PyPI wheel (SHA-256 checked).
+      - name: Verify the policy spec
+        run: cargo xtask verus
