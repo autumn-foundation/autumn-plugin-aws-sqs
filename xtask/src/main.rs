@@ -39,6 +39,8 @@ pub enum Step {
         &'static [(&'static str, &'static str)],
         &'static [&'static str],
     ),
+    /// A program and its arguments in a directory of the repository.
+    CmdIn(&'static str, &'static str, &'static [&'static str]),
     /// Rust code of this repository, with a name for the log.
     Run(&'static str, fn(&Path) -> Result<()>),
     /// All steps of another task.
@@ -106,10 +108,10 @@ fn run_step(root: &Path, step: &Step, depth: usize) -> Result<()> {
             .fold(cargo(root), |cmd, (key, value)| cmd.env(key, value))
             .args(args)
             .run(),
-        // `rustup run` picks the toolchain. `RUSTUP_TOOLCHAIN` of the outer
-        // cargo must not pick it.
+        // `rustup run` picks the toolchain and installs it when it is
+        // missing. `RUSTUP_TOOLCHAIN` of the outer cargo must not pick it.
         Step::Toolchain(toolchain, args) => sh::cmd("rustup")
-            .args(["run", toolchain, "cargo"])
+            .args(["run", "--install", toolchain, "cargo"])
             .args(args)
             .env_remove("RUSTUP_TOOLCHAIN")
             .dir(root)
@@ -123,6 +125,9 @@ fn run_step(root: &Path, step: &Step, depth: usize) -> Result<()> {
             })
             .args(args)
             .run(),
+        Step::CmdIn(dir, program, args) => {
+            sh::cmd(program).args(args).dir(root.join(dir)).echo().run()
+        }
         Step::Run(name, body) => {
             eprintln!("$ <{name}>");
             body(root).with_context(|| format!("step <{name}> failed"))
@@ -188,6 +193,7 @@ fn describe(step: &Step) -> String {
         Step::CmdEnv(program, vars, args) => {
             format!("{}{program} {}", env(vars), args.join(" "))
         }
+        Step::CmdIn(dir, program, args) => format!("(in {dir}) {program} {}", args.join(" ")),
         Step::Run(name, _) => format!("<{name}>"),
         Step::Task(name) => format!("cargo xtask {name}"),
     }

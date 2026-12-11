@@ -20,9 +20,10 @@ crate on [smop](https://crates.io/crates/smop), a scripting crate for Rust.
 - Each `run:` step of a workflow is one line: `cargo xtask <task>`. The
   workflow keeps the setup only: checkout, toolchains, caches, services.
 - `cargo xtask ci` runs the CI tasks in order on a local machine.
-- The tests of the xtask crate (`cargo xtask self-check`, a CI step) fail
-  when a workflow step is not `cargo xtask <task>`, when a task does not
-  exist, or when a task is neither in CI nor marked local.
+- The tests of the xtask crate run in CI (`cargo xtask self-check`). A
+  test fails when a workflow step is not `cargo xtask <task>`. A test fails
+  when a task does not exist. A test fails when a task is not in CI and not
+  marked local.
 - `xtask/src/main.rs` and `xtask/src/guard.rs` are the same in each Autumn
   plugin repository.
 

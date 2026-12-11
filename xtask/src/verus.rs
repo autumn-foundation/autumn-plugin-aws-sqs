@@ -230,7 +230,8 @@ mod tests {
 
     #[test]
     fn each_spec_exists() {
-        assert!(!SPECS.is_empty());
-        assert!(!spec_files(&crate::repo_root()).unwrap().is_empty());
+        assert_ne!(SPECS.len(), 0, "no Verus spec");
+        let files = spec_files(&crate::repo_root()).unwrap();
+        assert_ne!(files.len(), 0, "no spec file");
     }
 }

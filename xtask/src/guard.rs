@@ -3,8 +3,8 @@
 //!
 //! - Each `run:` step of a workflow is one `cargo xtask <task>` line, and
 //!   the task exists. The workflows hold no other logic.
-//! - Each task runs in a workflow, or is in [`repo::LOCAL`]. A move to a new
-//!   task cannot drop a CI gate.
+//! - Each task runs in a workflow, or is in [`crate::repo::LOCAL`]. A move
+//!   to a new task cannot drop a CI gate.
 //! - The cargo alias and the git hooks call this binary.
 
 #[cfg(test)]
