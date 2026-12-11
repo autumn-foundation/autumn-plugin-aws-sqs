@@ -1,0 +1,19 @@
+[package]
+name = "xtask"
+description = "The task runner of this repository. Run it with `cargo xtask`."
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+# smop: the scripting crate. `path`, `json`, `http`, `hash` and `archive`
+# build Verus with the z3 of the pinned PyPI wheel.
+smop = { version = "0.4.0", default-features = false, features = ["sh", "fs", "cli", "path", "json", "http", "hash", "archive"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }

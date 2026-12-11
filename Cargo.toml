@@ -10,6 +10,10 @@ readme = "README.md"
 keywords = ["autumn", "sqs", "aws", "jobs", "queue"]
 categories = ["web-programming", "asynchronous"]
 
+[workspace]
+# The xtask crate is the task runner. It is not published.
+members = [".", "xtask"]
+
 [dependencies]
 autumn-web = { version = "0.11.0", default-features = false }
 aws-config = { version = "1", features = ["behavior-version-latest"] }

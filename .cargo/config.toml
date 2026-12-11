@@ -1,0 +1,4 @@
+[alias]
+# The task runner. CI runs each gate through it, for example
+# `cargo xtask clippy`. `cargo xtask list` shows the tasks.
+xtask = ["run", "--quiet", "--locked", "--package", "xtask", "--"]
