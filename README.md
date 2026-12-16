@@ -1,6 +1,6 @@
 # autumn-plugin-aws-sqs
 
-Amazon SQS plugin for [autumn-web](https://crates.io/crates/autumn-web) 0.11.
+Amazon SQS plugin for [autumn-web](https://crates.io/crates/autumn-web) 0.12.
 
 - **Jobs.** Send `#[job]` work to SQS. Workers run the same handler.
 - **Consumers.** Run a handler for each message on a queue: S3 events, SNS fan-out, other services.
@@ -11,8 +11,8 @@ Amazon SQS plugin for [autumn-web](https://crates.io/crates/autumn-web) 0.11.
 
 ```toml
 [dependencies]
-autumn-web = "0.11"
-autumn-plugin-aws-sqs = "0.4"
+autumn-web = "0.12"
+autumn-plugin-aws-sqs = "0.5"
 ```
 
 ## Configure
